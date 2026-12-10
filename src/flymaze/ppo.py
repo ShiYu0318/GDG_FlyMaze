@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 from gymnasium import ActionWrapper, Env, spaces
 from numpy.typing import NDArray
-from stable_baselines3 import PPO
+from stable_baselines3 import PPO, SAC
 from stable_baselines3.common.env_util import make_vec_env
 from stable_baselines3.common.vec_env import SubprocVecEnv
 
@@ -20,7 +20,7 @@ from flymaze.evaluation import evaluate_agent
 class SB3AgentAdapter:
     """Adapt an SB3 model to the common FlyMaze evaluation protocol."""
 
-    def __init__(self, model: PPO, deterministic: bool = True) -> None:
+    def __init__(self, model: PPO | SAC, deterministic: bool = True) -> None:
         self.model = model
         self.deterministic = deterministic
 

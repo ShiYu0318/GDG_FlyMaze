@@ -16,7 +16,7 @@
 
 JSON 檔可在 GitHub 按 **Raw** 另存。ZIP 請按 **Download raw file**。
 
-兩張使用者提供的地圖均保留原始 `map_id`、通道與 `timeout_seconds=14.0`。路線較長不代表時限會自動加長；如需調整時限，請儲存副本，並記錄新的實驗設定。
+兩張地圖的回合時限分別為 A 的 35 秒和 B 的 70 秒。若果蠅在超時前仍持續朝食物前進，可在 `maps/` 中開啟對應 JSON，修改最後一欄的 `timeout_seconds`（1–300 秒），再以該檔重新訓練或評估。請保留原始副本並記錄時限，方便對照實驗。已安裝擴充的使用者可直接更新 JSON。
 
 ## 1. 首次使用：在既有原專案加裝擴充
 
@@ -79,6 +79,19 @@ uv run flymaze train-ppo \
 環境變數只作用於該次命令與它產生的子程序。載入時會印出 JSON 絕對路徑與 SHA-256。以上是從頭訓練，不是接續既有 checkpoint 的指令。
 
 如將上述變數用於 `train-multitask-ppo`，只會替換其中的左彎訓練槽，另兩張地圖仍沿用原設定；建議先驗證上面的 scratch PPO 流程。
+
+調整時限後，可以先用同一個 checkpoint 和相同種子重跑，確認延長時間是否有效。以 A 地圖為例：
+
+```bash
+FLYMAZE_MAP_FILE="$PWD/maps/custom_race_a.json" \
+uv run flymaze evaluate-ppo \
+  --model-path artifacts/ppo-custom-race-a/ppo_flymaze.zip \
+  --map-id custom_race_a \
+  --seeds 0 1 2 \
+  --output artifacts/custom-race-a-timeout-evaluation.json
+```
+
+對照報告的 `final_route_distance_mm` 和 `wall_contact_steps`。如果延長時限後剩餘路程仍幾乎相同，或多數時間都在碰牆，應先改善訓練策略。
 
 ## 4. 之後分享新地圖：只需傳 JSON
 

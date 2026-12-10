@@ -6,6 +6,8 @@ English documentation follows the Traditional Chinese section.
 
 ## 專案狀態
 
+Selina 分支的變更、示範回放 SAC 訓練耗時、賽道 A 實測與保留模型見[訓練比較報告](docs/SELINA_TRAINING_COMPARISON.md)。
+
 MVP 的物理控制、感官環境與 PPO 管線均已完成。Repository 內附一個經 behavior warm-start、PPO fine-tune 的最終模型：`models/ppo_flymaze_mvp.zip`。
 
 重要限制：最終模型不是純 PPO-from-scratch 的成功案例。純 PPO 訓練流程仍保留供研究與比較；目前正式模型使用三張訓練地圖的 memoryless expert demonstrations 進行 warm-start，再執行 PPO rollout 與 behavior refresh。詳細結果見 [`docs/VALIDATION.md`](docs/VALIDATION.md)。
@@ -78,10 +80,12 @@ uv run pytest -q
 | 檔案 | 用途 |
 |---|---|
 | [FlyMaze_Map_Editor.zip](downloads/FlyMaze_Map_Editor.zip) | 首次安裝 JSON 地圖支援與編輯器 |
-| [custom_race_a.json](maps/custom_race_a.json) | 指定地圖 A：8×6 格、最短路線 110 mm |
-| [custom_raceb.json](maps/custom_raceb.json) | 指定地圖 B：10×8 格、最短路線 220 mm，含支路 |
+| [custom_race_a.json](maps/custom_race_a.json) | 指定地圖 A：8×6 格、最短路線 110 mm、回合時限 35 秒 |
+| [custom_raceb.json](maps/custom_raceb.json) | 指定地圖 B：10×8 格、最短路線 220 mm，含支路、回合時限 70 秒 |
 
-開啟 JSON 後按 **Raw** 儲存；ZIP 按 **Download raw file** 下載。ZIP 已包含這兩張地圖，也提供 JSON 方便日後單獨分享。兩張地圖均保留原始的 14 秒回合時限。
+開啟 JSON 後按 **Raw** 儲存；ZIP 按 **Download raw file** 下載。ZIP 已包含這兩張地圖，也提供 JSON 方便日後單獨分享。已安裝擴充的使用者可直接更新 `maps/` 裡的 JSON。
+
+如果訓練報告顯示果蠅在時間耗盡時仍持續朝食物前進，可調大 `maps/` 中對應 JSON 最後一欄的 `timeout_seconds`，再用該檔重新訓練或評估。單位是秒，接受 1–300。若剩餘路程長時間沒有縮短，先查看果蠅是否卡牆或走進支路。
 
 ### 1. 首次安裝擴充，只需要一次
 
@@ -148,7 +152,7 @@ uv run flymaze train-ppo \
 
 要編輯地圖可執行 `uv run python -m flymaze.map_editor --no-browser`，開啟終端機顯示的完整網址。完整操作與還原說明在解壓縮 ZIP 的 `FlyMaze_Map_Editor/docs/MAP_EDITOR.md`。
 
-JSON 格式與路徑連通檢查已通過；完整 FlyGym 模擬與指定地圖的 PPO 訓練仍待 Ubuntu 實測，不保證既有模型能通關。
+JSON 格式與路徑連通檢查已通過。Ubuntu 實測中，路線示範在 A、B 各完成 3/3 回合；使用同一批種子的既有多地圖 PPO 模型在兩張圖各完成 0/3 回合。訓練新模型後請重新評估實際食物接觸成功率。
 
 ## 評估內附模型
 
